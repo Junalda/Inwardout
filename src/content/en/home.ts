@@ -8,7 +8,7 @@ export const home = {
 
   hero: {
     eyebrow: 'Coaching & bodywork for leaders',
-    title: 'Lead from within.',
+    title: 'Lead from\nwithin',
     lead: 'Personal coaching and bodywork for CEOs and entrepreneurs seeking clarity, connection and a more grounded way to lead.',
     note: 'With Jan Leyssens · Online worldwide · In person from Cyprus',
   },

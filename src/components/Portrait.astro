@@ -1,0 +1,50 @@
+---
+/**
+ * Photographs of Jan Leyssens. Sources are already web-sized JPEGs;
+ * Astro emits resized WebP (and a fallback) at build time.
+ */
+import { Image } from 'astro:assets';
+import close from '../assets/photos/jan-close.jpg';
+import full from '../assets/photos/jan-full.jpg';
+import conversation from '../assets/photos/jan-conversation.jpg';
+
+interface Props {
+  variant?: 'close' | 'full' | 'conversation';
+  caption?: string;
+  class?: string | undefined;
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+}
+
+const { variant = 'close', caption, class: className = '', sizes = '(min-width: 768px) 38vw, 92vw', loading = 'lazy' } = Astro.props;
+
+const photos = {
+  close: {
+    src: close,
+    alt: 'Jan Leyssens, a close portrait: short brown hair, a beard, smiling, in a brown wool coat',
+  },
+  full: {
+    src: full,
+    alt: 'Jan Leyssens walking through sunlight in a brown wool coat and navy shirt',
+  },
+  conversation: {
+    src: conversation,
+    alt: 'Jan Leyssens laughing and gesturing, one hand open, in a brown wool coat',
+  },
+} as const;
+
+const photo = photos[variant];
+---
+
+<figure class:list={['portrait', className]}>
+  <Image
+    src={photo.src}
+    alt={photo.alt}
+    widths={[480, 720, 960]}
+    sizes={sizes}
+    class="h-auto w-full"
+    loading={loading}
+    decoding="async"
+  />
+  {caption && <figcaption class="mt-4 text-sm tracking-wide text-moss">{caption}</figcaption>}
+</figure>

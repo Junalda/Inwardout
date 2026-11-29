@@ -1,0 +1,64 @@
+---
+/**
+ * Homepage hero mark: a filled forest arch, monogram 12 (ripples)
+ * drawn in a lighter green, and the orange leaf overlapping the
+ * bottom-right corner. The leaf is traced from the homepage mockup;
+ * it is not part of the logo pack.
+ */
+import ripples from '../assets/brand/monogram-ripples.svg?raw';
+import leaf from '../assets/brand/leaf.svg?raw';
+---
+
+<div class="hero-mark" aria-hidden="true">
+  <div class="hero-arch">
+    <div class="hero-ripples" set:html={ripples} />
+  </div>
+  <div class="hero-leaf" set:html={leaf} />
+</div>
+
+<style>
+  .hero-mark {
+    position: relative;
+    width: min(100%, 28rem);
+    margin-inline: auto;
+    aspect-ratio: 0.9;
+  }
+
+  .hero-arch {
+    position: absolute;
+    inset: 0 13% 2% 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #253930;
+    border-radius: 999px 999px 0 0;
+  }
+
+  .hero-ripples {
+    width: 82%;
+    color: #6e8c7a;
+    transform: translateY(-2%);
+  }
+
+  .hero-ripples :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .hero-leaf {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    width: 44%;
+    pointer-events: none;
+  }
+
+  .hero-leaf :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

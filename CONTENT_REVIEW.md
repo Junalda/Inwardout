@@ -12,11 +12,11 @@ Legenda: ☐ open · ◐ voorlopig ingevuld, bevestiging nodig
 | | Punt | Huidige stand | Nodig |
 | --- | --- | --- | --- |
 | ◐ | **Merkspelling** | Overal "InWardOut" (hoofdletters W en O). Centraal in `src/data/settings.ts` (`brand.name`) en in de copy. | Bevestiging van de definitieve spelling. |
-| ☐ | **Logo** | Voorlopig typografisch woordmerk (`Wordmark.astro`): serif met koperkleurige W en O. Het wordt nergens als definitief logo gepresenteerd. | Definitief logo (SVG) of akkoord op het woordmerk. |
-| ◐ | **Kleuren** | Voorlopig: warm ivoor, diep bosgroen, gedempt koper/zand. Centraal in `src/styles/global.css` (`@theme`). Contrast is gecontroleerd (WCAG AA). | Akkoord of definitieve huisstijlkleuren. |
-| ◐ | **Typografie** | Newsreader (serif, koppen) en Instrument Sans (tekst). Zelf gehost. | Akkoord of huisstijlfonts (inclusief licentie). |
-| ☐ | **Fotografie** | Er is geen fotografie aangeleverd. Jan wordt getoond als compositie met monogram "JL" en abstracte vormen, zonder stock- of AI-persoon. | Professionele portretfoto(’s) van Jan; eventueel sfeerbeeld (geen stock met handdrukken of laptops). |
-| ◐ | **Favicon en OG-afbeelding** | Afgeleid van de voorlopige stijl (`public/`). | Opnieuw genereren na een definitieve huisstijl (`scripts/generate-brand-assets.mjs`). |
+| ◐ | **Logo** | Header en footer gebruiken logo 07 (Wordmark Vertical Lines, SVG). Favicon is monogram 08. | Bevestiging dat dit de lockup voor het hele site blijft. |
+| ◐ | **Kleuren** | Huisstijl uit de homepage-mockup: crème `#F5F1E8`, bosgroen `#253930`, accent oranje `#D24100`. Centraal in `src/styles/global.css`. | Bevestiging. Oranje op crème is ~4.2:1; alleen voor grote cijfers en de actieve navigatie. |
+| ◐ | **Typografie** | Fraunces 72pt Soft Bold (koppen) en Figtree (tekst/UI). Zelf gehost, SIL OFL, in `public/fonts`. | Bevestiging. |
+| ◐ | **Fotografie** | Drie portretten van Jan via `astro:assets`: close-up op About, ten voeten uit op de homepage, gespreksshot op /start. | Bevestiging van de gekozen beelden, en of er meer foto’s bij moeten. |
+| ◐ | **Favicon en OG-afbeelding** | Favicon uit monogram 08. OG-beeld met woordmerk, “Lead from within” en monogram 12. `scripts/generate-brand-assets.mjs` maakt de iconen opnieuw. | Bevestiging van het OG-beeld. |
 
 ## 2. Domein en bedrijfsgegevens
 

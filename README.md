@@ -97,12 +97,12 @@ The form only sends its status (`sent`, `error`, …). Form content and email ad
 
 ## Design notes
 
-- Provisional palette: warm ivory, deep forest green, muted copper/sand. Serif display font *Newsreader*,
-  sans-serif *Instrument Sans*. Both are self-hosted via Fontsource, the Latin subset is preloaded, `font-display: swap`.
-- The wordmark "InWardOut" is purely typographic and **not a final logo**.
-- There is no photography yet. Jan's portrait is a placeholder composition (monogram and abstract forms),
-  with no stock or AI-generated person. To add a real photo, place it in `src/assets/` and render it in
-  `PortraitPlaceholder.astro` with `astro:assets` `<Image>` (fixed `width`/`height`, `loading="lazy"` below the fold).
+- Brand palette from the homepage mockup: cream `#F5F1E8`, forest `#253930`, accent orange `#D24100`.
+  Headlines are Fraunces 72pt Soft Bold; UI and body are Figtree. Both are self-hosted from `public/fonts`
+  (Latin subset, `font-display: swap`, SIL Open Font License).
+- The header and footer use logo 07, Wordmark Vertical Lines (`src/assets/brand/`). The favicon is monogram 08.
+- Photographs of Jan live in `src/assets/photos/` and are rendered with `astro:assets` `<Image>` (`Portrait.astro`),
+  which emits resized WebP. Below-the-fold portraits use `loading="lazy"`.
 - Minimal client JavaScript: mobile menu, FAQ accordion, form enhancement. Everything also works without JavaScript.
 - `prefers-reduced-motion` is respected, focus is always visible, and there is a skip link.
 

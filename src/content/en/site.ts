@@ -11,7 +11,7 @@ export const site = {
   nav: {
     approach: 'Approach',
     programmes: 'Programmes',
-    about: 'About Jan',
+    about: 'About',
     faq: 'FAQ',
     home: 'Home',
     contact: 'Contact',

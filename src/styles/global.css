@@ -1,61 +1,106 @@
 /*
  * InWardOut: global styles and design tokens.
  *
- * All brand colours, fonts, type scale and spacing live in the @theme block
- * below. Change a value here and it updates everywhere. These are provisional
- * tokens: there is no final house style yet (see CONTENT_REVIEW.md).
+ * Brand system from the homepage mockup (November 2026):
+ *   cream page #F5F1E8, forest green #253930, accent orange #D24100.
+ *   Headlines: Fraunces 72pt Soft Bold. UI and body: Figtree.
+ *   Both families are self-hosted (SIL Open Font License) from public/fonts.
  *
- * Contrast (WCAG 2.x) of the main pairs:
- *   forest on ivory        10.96:1
- *   moss on ivory           6.18:1   (secondary text)
- *   copper-ink on ivory     5.76:1   (accent text)
- *   ivory on forest        10.96:1
- *   sand on forest          7.19:1
- *   sage on forest          6.12:1   (secondary text on dark)
- *   copper (decor only)     3.25:1   (lines and shapes, never body text)
+ * Contrast (WCAG 2.x) of the pairs used for text:
+ *   forest on cream         ~11.4:1
+ *   moss on cream            ~7.2:1   (meta, secondary body)
+ *   taupe on cream           ~6.2:1   (eyebrows)
+ *   cream on forest         ~11.4:1
+ *   sage on forest           ~8.4:1   (secondary text on dark)
+ *   orange on cream          ~4.2:1   (large numbers and the active nav only)
  */
 @import 'tailwindcss';
 
+@font-face {
+  font-family: 'Fraunces Soft';
+  src: url('/fonts/fraunces-soft-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces Soft';
+  src: url('/fonts/fraunces-soft-bold-italic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Figtree;
+  src: url('/fonts/figtree-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Figtree;
+  src: url('/fonts/figtree-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Figtree;
+  src: url('/fonts/figtree-medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Figtree;
+  src: url('/fonts/figtree-semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   /* ── Colour ─────────────────────────────────────────── */
-  --color-ivory: #f6f1e7;
-  --color-ivory-light: #fbf8f2;
-  --color-linen: #ede4d3;
-  --color-forest: #1e3a2f;
-  --color-forest-deep: #142820;
-  --color-forest-soft: #2e5142;
-  --color-moss: #4a5e54;
-  --color-sage: #a9bbaf;
-  --color-copper: #b07a4f;
-  --color-copper-ink: #8a4f2e;
-  --color-sand: #d8c3a0;
-  --color-sand-light: #e9dcc4;
+  --color-ivory: #f5f1e8;
+  --color-ivory-light: #f7f4ed;
+  --color-linen: #ebe6da;
+  --color-forest: #253930;
+  --color-forest-deep: #1a2b24;
+  --color-forest-soft: #345045;
+  --color-moss: #555b51;
+  --color-sage: #c5cdc6;
+  --color-copper: #d24100;
+  --color-copper-ink: #d24100;
+  --color-taupe: #7a4f2c;
+  --color-line: #e4e0d7;
+  --color-sand: #d7e0d8;
+  --color-sand-light: #f5f1e8;
   --color-error: #9b2c24;
 
   /* ── Type ───────────────────────────────────────────── */
-  --font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces Soft', Georgia, 'Times New Roman', serif;
+  --font-sans: Figtree, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Fluid display sizes: mobile → desktop */
-  --text-display-2xl: clamp(3rem, 1.9rem + 5.2vw, 6.25rem);
-  --text-display-2xl--line-height: 1;
-  --text-display-xl: clamp(2.4rem, 1.7rem + 3.4vw, 4.5rem);
-  --text-display-xl--line-height: 1.05;
-  --text-display-lg: clamp(2rem, 1.55rem + 2.1vw, 3.25rem);
-  --text-display-lg--line-height: 1.1;
-  --text-display-md: clamp(1.6rem, 1.35rem + 1.15vw, 2.25rem);
-  --text-display-md--line-height: 1.18;
-  --text-display-sm: clamp(1.3rem, 1.2rem + 0.5vw, 1.6rem);
-  --text-display-sm--line-height: 1.25;
-  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3rem);
-  --text-lead--line-height: 1.6;
+  /* Fluid display sizes: mobile → desktop. Tuned for Soft Bold. */
+  --text-display-2xl: clamp(2.8rem, 1.5rem + 4.4vw, 5.25rem);
+  --text-display-2xl--line-height: 0.94;
+  --text-display-xl: clamp(2.25rem, 1.45rem + 2.6vw, 3.85rem);
+  --text-display-xl--line-height: 1.02;
+  --text-display-lg: clamp(1.9rem, 1.35rem + 1.7vw, 3.15rem);
+  --text-display-lg--line-height: 1.08;
+  --text-display-md: clamp(1.5rem, 1.25rem + 0.85vw, 2.05rem);
+  --text-display-md--line-height: 1.16;
+  --text-display-sm: clamp(1.25rem, 1.12rem + 0.35vw, 1.55rem);
+  --text-display-sm--line-height: 1.22;
+  --text-lead: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+  --text-lead--line-height: 1.55;
 
-  --tracking-eyebrow: 0.18em;
+  --tracking-eyebrow: 0.16em;
 
   /* ── Space & layout ─────────────────────────────────── */
-  --spacing-section: clamp(4.5rem, 3rem + 7vw, 9rem);
-  --spacing-gutter: clamp(1.25rem, 0.75rem + 2.5vw, 3rem);
-  --container-page: 76rem;
+  --spacing-section: clamp(4.5rem, 3rem + 6vw, 8rem);
+  --spacing-gutter: clamp(1.25rem, 4vw, 4rem);
+  --container-page: 72rem;
   --container-prose: 40rem;
 
   --radius-frame: 1.75rem;
@@ -73,18 +118,18 @@
   body {
     @apply bg-ivory font-sans text-forest antialiased;
     font-size: 1.0625rem;
-    line-height: 1.7;
+    line-height: 1.65;
     overflow-x: clip;
   }
 
   h1,
   h2,
   h3,
-  h4 {
-    @apply font-display text-forest;
-    font-weight: 400;
-    font-optical-sizing: auto;
-    letter-spacing: -0.01em;
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -93,22 +138,22 @@
   }
 
   ::selection {
-    background: var(--color-sand);
-    color: var(--color-forest-deep);
+    background: #d5ddd4;
+    color: var(--color-forest);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-copper-ink);
+    outline: 2px solid var(--color-forest);
     outline-offset: 3px;
     border-radius: 2px;
   }
 
   .on-dark :focus-visible {
-    outline-color: var(--color-sand);
+    outline-color: var(--color-ivory);
   }
 
   [id] {
-    scroll-margin-top: 6rem;
+    scroll-margin-top: 7rem;
   }
 }
 
@@ -126,7 +171,7 @@
 
 @utility eyebrow {
   font-family: var(--font-sans);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
@@ -143,11 +188,26 @@
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
-  text-decoration-color: var(--color-copper);
+  text-decoration-color: color-mix(in srgb, var(--color-forest) 35%, transparent);
   transition: text-decoration-color 0.2s var(--ease-calm), color 0.2s var(--ease-calm);
   &:hover {
     text-decoration-color: currentColor;
   }
+}
+
+/* Homepage hero headline. Two lines, Fraunces Soft Bold, tight leading. */
+@utility hero-display {
+  font-size: clamp(2.85rem, 6.5vw, 6.05rem);
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+/* "Where leaders get stuck" column title. */
+@utility stuck-title {
+  font-size: clamp(2rem, 1.15rem + 2.15vw, 3.2rem);
+  line-height: 1.06;
+  letter-spacing: -0.022em;
 }
 
 /* ── Motion: respect user preferences ─────────────────── */
