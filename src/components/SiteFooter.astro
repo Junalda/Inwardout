@@ -16,7 +16,7 @@ const year = new Date().getFullYear();
     variant === 'full' ? (
       <div class="container-page grid gap-12 py-16 md:grid-cols-12 md:py-20">
         <div class="md:col-span-5">
-          <a href={routes.home} class="inline-block rounded text-[2rem] leading-none text-ivory" aria-label={site.a11y.homeLink} data-cta="footer-wordmark">
+          <a href={routes.home} class="inline-block h-16 rounded-sm text-ivory sm:h-[4.5rem]" aria-label={site.a11y.homeLink} data-cta="footer-wordmark">
             <Wordmark tone="light" />
           </a>
           <p class="mt-5 max-w-sm">{site.footer.intro}</p>
@@ -54,7 +54,7 @@ const year = new Date().getFullYear();
       </div>
     ) : (
       <div class="container-page py-12">
-        <a href={routes.home} class="inline-block rounded text-[1.6rem] leading-none text-ivory" aria-label={site.a11y.homeLink} data-cta="start-footer-wordmark">
+        <a href={routes.home} class="inline-block h-14 rounded-sm text-ivory" aria-label={site.a11y.homeLink} data-cta="start-footer-wordmark">
           <Wordmark tone="light" />
         </a>
         <p class="mt-4 max-w-md">{site.footer.intro}</p>

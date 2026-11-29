@@ -44,11 +44,11 @@ const [online, combined] = [programmeCopy.online, programmeCopy['online-bodywork
               <p class:list={['mt-4 font-display text-display-sm italic', dark ? 'text-sand-light' : 'text-moss']}>{copy.tagline}</p>
 
               <dl class:list={['mt-10 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 border-t pt-6', dark ? 'border-sand/25' : 'border-forest/15']}>
-                <dt class:list={['eyebrow pt-1', dark ? 'text-sand' : 'text-copper-ink']}>{labels.duration}</dt>
+                <dt class:list={['eyebrow pt-1', dark ? 'text-sand' : 'text-taupe']}>{labels.duration}</dt>
                 <dd>{labels.weeks(p.weeks)}</dd>
-                <dt class:list={['eyebrow pt-1', dark ? 'text-sand' : 'text-copper-ink']}>{labels.online}</dt>
+                <dt class:list={['eyebrow pt-1', dark ? 'text-sand' : 'text-taupe']}>{labels.online}</dt>
                 <dd>{labels.onlineSessions(p.onlineSessions)}</dd>
-                <dt class:list={['eyebrow pt-1', dark ? 'text-sand' : 'text-copper-ink']}>{labels.inPerson}</dt>
+                <dt class:list={['eyebrow pt-1', dark ? 'text-sand' : 'text-taupe']}>{labels.inPerson}</dt>
                 <dd>{p.bodyworkSessions > 0 ? labels.bodyworkSessions(p.bodyworkSessions) : labels.notIncluded}</dd>
               </dl>
 
@@ -57,7 +57,7 @@ const [online, combined] = [programmeCopy.online, programmeCopy['online-bodywork
 
             <div class="space-y-12 lg:col-span-6 lg:col-start-7">
               <div>
-                <h3 class:list={['eyebrow font-sans', dark ? 'text-sand' : 'text-copper-ink']}>{labels.suitedFor}</h3>
+                <h3 class:list={['eyebrow font-sans', dark ? 'text-sand' : 'text-taupe']}>{labels.suitedFor}</h3>
                 <ul class="mt-5 space-y-4">
                   {copy.suitedFor.map((s) => (
                     <li class="flex gap-4">
@@ -76,7 +76,7 @@ const [online, combined] = [programmeCopy.online, programmeCopy['online-bodywork
                 ] as [string, string][]
               ).map(([heading, text]) => (
                 <div class:list={['border-t pt-6', dark ? 'border-sand/20' : 'border-forest/15']}>
-                  <h3 class:list={['eyebrow font-sans', dark ? 'text-sand' : 'text-copper-ink']}>{heading}</h3>
+                  <h3 class:list={['eyebrow font-sans', dark ? 'text-sand' : 'text-taupe']}>{heading}</h3>
                   <p class="mt-3">{text}</p>
                 </div>
               ))}
@@ -105,7 +105,7 @@ const [online, combined] = [programmeCopy.online, programmeCopy['online-bodywork
           {
             page.comparison.rows.map((row) => (
               <div class="grid gap-3 border-b border-forest/15 py-6 md:grid-cols-12 md:gap-8">
-                <dt class="eyebrow pt-1 text-copper-ink md:col-span-4">{row.label}</dt>
+                <dt class="eyebrow pt-1 text-taupe md:col-span-4">{row.label}</dt>
                 <dd class="md:col-span-4">
                   <span class="block text-sm text-moss md:hidden">{online.name}</span>
                   <span class="sr-only max-md:hidden">{online.name}: </span>

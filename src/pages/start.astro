@@ -7,7 +7,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Eyebrow from '../components/Eyebrow.astro';
 import PrimaryCta from '../components/PrimaryCta.astro';
 import OrganicShape from '../components/OrganicShape.astro';
-import PortraitPlaceholder from '../components/PortraitPlaceholder.astro';
+import Portrait from '../components/Portrait.astro';
 import ProgrammeOverview from '../components/ProgrammeOverview.astro';
 import ValuesMark from '../components/ValuesMark.astro';
 import ClosingInvitation from '../components/ClosingInvitation.astro';
@@ -20,7 +20,7 @@ const { start, site } = getContent();
 <BaseLayout title={start.meta.title} description={start.meta.description} chrome="minimal" jsonLd={[organisationJsonLd(Astro.site, site.defaultDescription)]}>
   <!-- Hero -->
   <section class="relative overflow-hidden">
-    <OrganicShape variant="ripple" class="pointer-events-none absolute -top-40 -right-48 w-[34rem] text-copper/35 sm:w-[44rem]" />
+    <OrganicShape variant="ripple" class="pointer-events-none absolute -top-40 -right-48 w-[34rem] text-forest/10 sm:w-[44rem]" />
     <div class="container-page relative pt-14 pb-20 sm:pt-20 lg:pt-28 lg:pb-28">
       <Eyebrow class="mb-7">{start.hero.eyebrow}</Eyebrow>
       <h1 class="max-w-5xl text-display-xl">{start.hero.title}</h1>
@@ -34,7 +34,7 @@ const { start, site } = getContent();
   <!-- 1 · Personal introduction -->
   <section class="bg-linen py-section" aria-labelledby="start-intro-title">
     <div class="container-page grid items-center gap-14 md:grid-cols-12">
-      <PortraitPlaceholder size="md" class="md:col-span-5" />
+      <Portrait variant="conversation" class="md:col-span-5" sizes="(min-width: 768px) 36vw, 92vw" />
       <div class="md:col-span-6 md:col-start-7">
         <Eyebrow class="mb-5">{start.intro.eyebrow}</Eyebrow>
         <h2 id="start-intro-title" class="text-display-lg">{start.intro.title}</h2>

@@ -6,7 +6,7 @@ interface Props {
 const { tone = 'light', class: className = '' } = Astro.props;
 ---
 
-<p class:list={['eyebrow flex items-center gap-3', tone === 'light' ? 'text-copper-ink' : 'text-sand', className]}>
-  <span aria-hidden="true" class:list={['h-px w-8', tone === 'light' ? 'bg-copper' : 'bg-sand/70']}></span>
+<p class:list={['eyebrow flex items-center gap-3', tone === 'light' ? 'text-taupe' : 'text-sand-light', className]}>
+  <span aria-hidden="true" class:list={['h-px w-7 shrink-0', tone === 'light' ? 'bg-taupe' : 'bg-sand-light/80']}></span>
   <slot />
 </p>

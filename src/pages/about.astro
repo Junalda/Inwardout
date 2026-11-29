@@ -4,7 +4,7 @@ import Eyebrow from '../components/Eyebrow.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import PrimaryCta from '../components/PrimaryCta.astro';
 import CtaLink from '../components/CtaLink.astro';
-import PortraitPlaceholder from '../components/PortraitPlaceholder.astro';
+import Portrait from '../components/Portrait.astro';
 import OrganicShape from '../components/OrganicShape.astro';
 import ClosingInvitation from '../components/ClosingInvitation.astro';
 import { getContent } from '../content';
@@ -26,7 +26,7 @@ const { about, site } = getContent();
           <PrimaryCta cta="about-hero-primary" />
         </div>
       </div>
-      <PortraitPlaceholder caption={about.portrait.caption} class="lg:col-span-5" />
+      <Portrait variant="close" caption={about.portrait.caption} class="lg:col-span-5" sizes="(min-width: 1024px) 34vw, 88vw" loading="eager" />
     </div>
   </section>
 
@@ -90,7 +90,7 @@ const { about, site } = getContent();
         </div>
       </div>
       <div class="relative md:col-span-5 md:col-start-8" aria-hidden="true">
-        <OrganicShape variant="ripple" class="mx-auto w-full max-w-sm text-copper/70" />
+        <OrganicShape variant="ripple" class="mx-auto w-full max-w-sm text-forest/25" />
         <p class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center font-display text-display-sm text-forest">
           {
             about.location.places.map((place, i) => (

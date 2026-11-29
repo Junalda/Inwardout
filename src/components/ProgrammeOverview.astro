@@ -25,17 +25,17 @@ const Heading = headingLevel;
         const copy = programmeCopy[p.id];
         return (
           <li class:list={['flex flex-col p-8 sm:p-10 lg:p-12', i === 0 ? 'bg-ivory-light' : 'bg-linen']}>
-            <p class="font-display text-5xl text-copper-ink" aria-hidden="true">
+            <p class="font-display text-5xl text-copper" aria-hidden="true">
               0{i + 1}
             </p>
             <Heading class="mt-6 text-display-md">{copy.name}</Heading>
             <p class="mt-3 text-lead text-moss italic font-display">{copy.tagline}</p>
             <dl class="mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 border-t border-forest/15 pt-6 text-[0.98rem]">
-              <dt class="eyebrow pt-1 text-copper-ink">{l.duration}</dt>
+              <dt class="eyebrow pt-1 text-taupe">{l.duration}</dt>
               <dd>{l.weeks(p.weeks)}</dd>
-              <dt class="eyebrow pt-1 text-copper-ink">{l.online}</dt>
+              <dt class="eyebrow pt-1 text-taupe">{l.online}</dt>
               <dd>{l.onlineSessions(p.onlineSessions)}</dd>
-              <dt class="eyebrow pt-1 text-copper-ink">{l.inPerson}</dt>
+              <dt class="eyebrow pt-1 text-taupe">{l.inPerson}</dt>
               <dd>{p.bodyworkSessions > 0 ? l.bodyworkSessions(p.bodyworkSessions) : l.notIncluded}</dd>
             </dl>
           </li>

@@ -5,8 +5,8 @@ import SectionHeading from '../components/SectionHeading.astro';
 import PrimaryCta from '../components/PrimaryCta.astro';
 import CtaLink from '../components/CtaLink.astro';
 import OrganicShape from '../components/OrganicShape.astro';
-import ValuesMark from '../components/ValuesMark.astro';
-import PortraitPlaceholder from '../components/PortraitPlaceholder.astro';
+import HeroIllustration from '../components/HeroIllustration.astro';
+import Portrait from '../components/Portrait.astro';
 import ProgrammeOverview from '../components/ProgrammeOverview.astro';
 import ProcessSteps from '../components/ProcessSteps.astro';
 import ClosingInvitation from '../components/ClosingInvitation.astro';
@@ -23,54 +23,48 @@ const { home, site } = getContent();
   jsonLd={[organisationJsonLd(Astro.site, site.defaultDescription)]}
 >
   <!-- 1 · Hero -->
-  <section class="relative overflow-hidden">
-    <div class="container-page grid items-center gap-14 pt-14 pb-20 sm:pt-20 lg:grid-cols-12 lg:gap-10 lg:pt-24 lg:pb-28">
-      <div class="lg:col-span-7">
-        <Eyebrow class="mb-7">{home.hero.eyebrow}</Eyebrow>
-        <h1 class="text-display-2xl">{home.hero.title}</h1>
-        <p class="mt-8 max-w-xl text-lead text-moss">{home.hero.lead}</p>
-        <div class="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
-          <PrimaryCta cta="home-hero-primary" />
-          <CtaLink href={routes.approach} variant="secondary" cta="home-hero-approach">{site.cta.approach}</CtaLink>
+  <section class="relative">
+    <div class="container-page grid items-center gap-12 pt-10 pb-16 sm:pt-14 md:grid-cols-[minmax(0,1.38fr)_minmax(13rem,0.7fr)] md:gap-8 md:pt-16 md:pb-20 lg:gap-10 lg:pt-14 lg:pb-20">
+      <div>
+        <Eyebrow class="mb-6 sm:mb-7">{home.hero.eyebrow}</Eyebrow>
+        <h1 class="hero-display">
+          {home.hero.title.split('\n').map((line) => <span class="block">{line}</span>)}
+        </h1>
+        <p class="mt-6 max-w-xl text-lead text-forest sm:mt-8">{home.hero.lead}</p>
+        <div class="mt-8 flex flex-col items-stretch gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center min-[960px]:flex-nowrap">
+          <PrimaryCta cta="home-hero-primary" class="w-full sm:w-auto" />
+          <CtaLink href={routes.approach} variant="secondary" cta="home-hero-approach" class="w-full sm:w-auto">{site.cta.approach}</CtaLink>
         </div>
-        <p class="mt-10 text-sm tracking-wide text-moss">{home.hero.note}</p>
+        <p class="mt-7 text-[0.92rem] tracking-wide text-moss sm:mt-8">{home.hero.note}</p>
       </div>
-
-      <div class="relative lg:col-span-5" aria-hidden="true">
-        <div class="on-dark relative isolate mx-auto aspect-[4/5] w-full max-w-[17rem] overflow-hidden sm:max-w-sm rounded-t-full rounded-b-[var(--radius-frame)] bg-forest sm:max-w-md">
-          <OrganicShape variant="pebble" class="absolute -bottom-10 -left-14 -z-10 w-[90%] text-forest-soft" />
-          <OrganicShape variant="ripple" class="absolute -top-8 left-1/2 -z-10 w-[120%] -translate-x-1/2 text-sand/25" />
-          <div class="absolute inset-x-0 bottom-0 p-8 sm:p-10">
-            <ValuesMark tone="dark" direction="column" class="text-[clamp(1.15rem,0.9rem+1vw,1.6rem)]" />
-          </div>
-        </div>
-        <OrganicShape variant="leaf" class="absolute -right-2 -bottom-8 hidden w-28 text-copper sm:block lg:-right-6" />
-      </div>
+      <HeroIllustration />
     </div>
   </section>
 
   <!-- 2 · Recognition -->
-  <section class="border-t border-forest/10 py-section" aria-labelledby="recognition-title">
-    <div class="container-page grid gap-14 lg:grid-cols-12">
-      <div class="lg:col-span-5">
-        <div class="lg:sticky lg:top-32">
-          <SectionHeading id="recognition-title" eyebrow={home.recognition.eyebrow} title={home.recognition.title} />
+  <section class="border-t border-line pb-section pt-14 sm:pt-16 lg:pt-20" aria-labelledby="recognition-title">
+    <div class="container-page">
+      <div class="stuck-grid">
+        <div>
+          <Eyebrow>{home.recognition.eyebrow}</Eyebrow>
+          <h2 id="recognition-title" class="stuck-title mt-5">{home.recognition.title}</h2>
           <p class="mt-6 max-w-md text-lead text-moss">{home.recognition.intro}</p>
         </div>
+        <ol class="stuck-items">
+          {
+            home.recognition.items.map((item, i) => (
+              <li class="border-t border-line pt-5">
+                <p class="font-display text-[1.85rem] leading-none text-copper">
+                  <span class="sr-only">{i + 1}.</span>
+                  <span aria-hidden="true">{String(i + 1).padStart(2, '0')}.</span>
+                </p>
+                <h3 class="mt-3 text-[clamp(1.35rem,1.15rem+0.55vw,1.7rem)] leading-[1.2]">{item.title}</h3>
+                <p class="mt-3 text-[1.02rem] leading-relaxed text-forest">{item.text}</p>
+              </li>
+            ))
+          }
+        </ol>
       </div>
-      <ol class="grid gap-x-10 sm:grid-cols-2 lg:col-span-7">
-        {
-          home.recognition.items.map((item, i) => (
-            <li class="border-t border-forest/15 py-8">
-              <span aria-hidden="true" class="font-display text-lg text-copper-ink">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <h3 class="mt-3 text-display-sm">{item.title}</h3>
-              <p class="mt-3 text-moss">{item.text}</p>
-            </li>
-          ))
-        }
-      </ol>
     </div>
   </section>
 
@@ -94,13 +88,13 @@ const { home, site } = getContent();
     <div class="container-page">
       <SectionHeading id="connection-title" eyebrow={home.connection.eyebrow} title={home.connection.title} intro={home.connection.intro} />
       <div class="relative mt-16">
-        <OrganicShape variant="arc" class="pointer-events-none absolute -top-6 left-0 hidden h-16 w-full text-copper/70 md:block" />
+        <OrganicShape variant="arc" class="pointer-events-none absolute -top-6 left-0 hidden h-16 w-full text-forest/20 md:block" />
         <ol class="relative grid gap-12 md:grid-cols-3 md:gap-10 md:pt-16">
           {
             home.connection.steps.map((step) => (
               <li class="md:text-center">
                 <p class="font-display text-display-lg text-forest">{step.label}</p>
-                <h3 class="eyebrow mt-4 font-sans text-copper-ink">{step.title}</h3>
+                <h3 class="eyebrow mt-4 font-sans text-taupe">{step.title}</h3>
                 <p class="mt-4 max-w-sm text-moss md:mx-auto">{step.text}</p>
               </li>
             ))
@@ -116,7 +110,7 @@ const { home, site } = getContent();
   <!-- 5 · Jan -->
   <section class="bg-linen py-section" aria-labelledby="jan-title">
     <div class="container-page grid items-center gap-14 md:grid-cols-12">
-      <PortraitPlaceholder size="md" class="md:col-span-5" />
+      <Portrait variant="full" class="md:col-span-5" sizes="(min-width: 768px) 36vw, 92vw" />
       <div class="md:col-span-6 md:col-start-7">
         <SectionHeading id="jan-title" eyebrow={home.jan.eyebrow} title={home.jan.title} />
         <div class="prose-body mt-7 text-moss">
@@ -157,3 +151,25 @@ const { home, site } = getContent();
     secondary={{ href: routes.programmes, label: site.cta.programmes, cta: 'home-closing-programmes' }}
   />
 </BaseLayout>
+
+<style>
+  .stuck-grid {
+    display: grid;
+    gap: 2.75rem;
+  }
+  .stuck-items {
+    display: grid;
+    gap: 2.5rem 2.25rem;
+  }
+  /* The compact mockup keeps three columns. Below a phone width they stack. */
+  @media (min-width: 720px) {
+    .stuck-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 2fr);
+      gap: 2.5rem 2.75rem;
+      align-items: start;
+    }
+    .stuck-items {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

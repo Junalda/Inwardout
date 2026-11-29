@@ -15,7 +15,7 @@ const { eyebrow, title, lead, shape = 'ripple' } = Astro.props;
 <section class="relative overflow-hidden border-b border-forest/10">
   <OrganicShape
     variant={shape}
-    class={`pointer-events-none absolute -top-24 -right-28 w-[22rem] sm:w-[28rem] lg:-right-16 lg:w-[34rem] ${shape === 'pebble' ? 'text-linen' : 'text-copper/40'}`}
+    class={`pointer-events-none absolute -top-24 -right-28 w-[22rem] text-forest/10 sm:w-[28rem] lg:-right-16 lg:w-[34rem]`}
   />
   <div class="container-page relative pt-16 pb-16 sm:pt-24 sm:pb-20 lg:pt-28 lg:pb-24">
     <Eyebrow class="mb-6">{eyebrow}</Eyebrow>
