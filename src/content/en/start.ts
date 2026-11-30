@@ -1,9 +1,9 @@
 /** LinkedIn landing page: /start. Must make sense on its own. */
 export const start = {
   meta: {
-    title: 'You carry a lot. Coaching and bodywork for leaders | InWardOut',
+    title: 'Lead from within: coaching and bodywork for leaders | InWardOut',
     description:
-      'Personal coaching and bodywork for CEOs, entrepreneurs and other leaders, with Jan Leyssens. Twelve weeks of individual guidance, online or combined with in-person bodywork.',
+      'Personal coaching and bodywork for CEOs and entrepreneurs seeking clarity, connection and a more grounded way to lead. Twelve weeks with Jan Leyssens, online worldwide and in person from Cyprus. Begin with an introductory conversation.',
   },
 
   hero: {
