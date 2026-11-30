@@ -17,7 +17,7 @@ ready for hosting on **Vercel**.
 | `/about` | Jan Leyssens: background, way of working, values, location |
 | `/faq` | Questions and answers (accessible accordion) |
 | `/contact` | Request an introductory conversation (form) |
-| `/start` | LinkedIn landing page with minimal navigation |
+| `/start` | Standalone conversion page: one promise, repeated introductory-conversation CTA, minimal navigation |
 | `/privacy` | Draft privacy notice (noindex, not in sitemap) |
 | `/contact/sent`, `/contact/not-sent` | Result pages for form posts without JavaScript (noindex) |
 | `/404` | Not found |
