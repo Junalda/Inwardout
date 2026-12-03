@@ -2,6 +2,7 @@
 /**
  * Optional analytics. Rendered only when PUBLIC_ANALYTICS_ENABLED=true.
  * - Vercel Web Analytics (cookieless page views).
+ * - Vercel Speed Insights (Core Web Vitals tracking).
  * - CTA click events: only the CTA id and the page path are sent. Never form
  *   content, email addresses or other personal data.
  * When disabled, no analytics script is included in the page at all.
@@ -27,6 +28,10 @@ import { analyticsEnabled } from '../data/settings';
           const detail = (e as CustomEvent<{ status: string }>).detail;
           if (va && detail) va('event', { name: 'contact_form', data: { status: detail.status } });
         });
+      </script>
+      <script>
+        import { injectSpeedInsights } from '@vercel/speed-insights';
+        injectSpeedInsights();
       </script>
     </>
   )
