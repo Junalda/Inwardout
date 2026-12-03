@@ -8,6 +8,7 @@
  * When disabled, no analytics script is included in the page at all.
  */
 import VercelAnalytics from '@vercel/analytics/astro';
+import SpeedInsights from '@vercel/speed-insights/astro';
 import { analyticsEnabled } from '../data/settings';
 ---
 
@@ -15,6 +16,7 @@ import { analyticsEnabled } from '../data/settings';
   analyticsEnabled && (
     <>
       <VercelAnalytics />
+      <SpeedInsights />
       <script>
         type Va = (event: 'event', payload: { name: string; data?: Record<string, string> }) => void;
         document.addEventListener('click', (e) => {
@@ -28,10 +30,6 @@ import { analyticsEnabled } from '../data/settings';
           const detail = (e as CustomEvent<{ status: string }>).detail;
           if (va && detail) va('event', { name: 'contact_form', data: { status: detail.status } });
         });
-      </script>
-      <script>
-        import { injectSpeedInsights } from '@vercel/speed-insights';
-        injectSpeedInsights();
       </script>
     </>
   )
