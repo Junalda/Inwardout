@@ -14,8 +14,11 @@ import { LIMITS, FORMAT_VALUES } from '../lib/contact/validation';
 
 interface Props {
   active: boolean;
+  /** FormSubmit ajax URL. The browser posts here so Cloudflare sees a real visitor. */
+  formSubmitUrl?: string | null;
 }
-const { active } = Astro.props;
+const { active, formSubmitUrl = null } = Astro.props;
+const formSubmitPage = formSubmitUrl?.replace('/ajax/', '/') ?? null;
 const { contact } = getContent();
 const f = contact.form;
 
@@ -26,7 +29,7 @@ const hint = 'mt-1.5 block text-sm text-moss';
 const errorCls = 'field-error mt-2 flex gap-2 text-sm font-medium text-error';
 ---
 
-<div class="contact-form-root" data-active={active ? 'true' : 'false'}>
+<div class="contact-form-root" data-active={active ? 'true' : 'false'} data-formsubmit={formSubmitUrl}>
   {
     !active && (
       <div class="mb-10 rounded-2xl border border-copper/60 bg-linen px-6 py-5" role="note" aria-labelledby="form-inactive-title">
@@ -45,7 +48,7 @@ const errorCls = 'field-error mt-2 flex gap-2 text-sm font-medium text-error';
 
   <form
     method="post"
-    action="/api/contact"
+    action={formSubmitPage ?? '/api/contact'}
     class="contact-form space-y-8"
     aria-describedby="form-required-note"
     data-messages={JSON.stringify({ ...contact.errors, inactive: contact.inactive.notSent, submitting: f.submitting, submit: f.submit })}
@@ -56,6 +59,16 @@ const errorCls = 'field-error mt-2 flex gap-2 text-sm font-medium text-error';
     </div>
 
     <p id="form-required-note" class="text-sm text-moss">{f.requiredNote}</p>
+
+    {
+      formSubmitPage && (
+        <>
+          <input type="hidden" name="_captcha" value="false" />
+          <input type="hidden" name="_template" value="box" />
+          <input type="hidden" name="_subject" value="Introductory conversation request" />
+        </>
+      )
+    }
 
     <div class="grid gap-8 sm:grid-cols-2">
       <div data-field="name">
@@ -181,6 +194,7 @@ const errorCls = 'field-error mt-2 flex gap-2 text-sm font-medium text-error';
 
 <script>
   import { normalise, validate, validateField, FIELD_ORDER, type FieldName, type ErrorKey } from '../lib/contact/validation';
+  import { classifyFormSubmit } from '../lib/contact/formsubmit';
 
   type Messages = Record<ErrorKey | 'generic' | 'network' | 'rejected' | 'activation' | 'inactive' | 'submitting' | 'submit', string>;
 
@@ -305,6 +319,40 @@ const errorCls = 'field-error mt-2 flex gap-2 text-sm font-medium text-error';
 
       setSending(true);
       try {
+        const formSubmitUrl = root.dataset.formsubmit;
+        if (formSubmitUrl) {
+          const formatLabel =
+            input.format === 'online-bodywork' ? 'Online and bodywork' : input.format === 'not-sure' ? 'Not sure yet' : 'Online';
+          const params = new URLSearchParams();
+          params.set('name', input.name);
+          params.set('email', input.email);
+          if (input.company) params.set('Company / role', input.company);
+          params.set('message', input.message);
+          params.set('Preferred format', formatLabel);
+          params.set('_replyto', input.email);
+          params.set('_subject', `Introductory conversation request: ${input.name}`);
+          params.set('_template', 'box');
+          params.set('_captcha', 'false');
+          const res = await fetch(formSubmitUrl, {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            referrerPolicy: 'no-referrer-when-downgrade',
+            body: params,
+          });
+          const payload: unknown = await res.json().catch(() => null);
+          const outcome = classifyFormSubmit(res.status, payload);
+          if (outcome === 'sent') {
+            document.dispatchEvent(new CustomEvent('inwardout:form', { detail: { status: 'sent' } }));
+            form.hidden = true;
+            success.hidden = false;
+            success.focus();
+            return;
+          }
+          document.dispatchEvent(new CustomEvent('inwardout:form', { detail: { status: outcome === 'activation' ? 'activation' : 'error' } }));
+          setStatus(outcome === 'activation' ? msg.activation : msg.generic, 'error');
+          return;
+        }
+
         const res = await fetch(form.action, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

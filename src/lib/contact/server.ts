@@ -78,6 +78,15 @@ export function isContactFormActive(): boolean {
   return getProvider() !== null;
 }
 
+/**
+ * FormSubmit is called from the visitor's browser. Vercel's server address is
+ * stopped by Cloudflare before FormSubmit can see Origin or Referer.
+ */
+export function formSubmitBrowserEndpoint(): string | null {
+  const provider = getProvider();
+  return provider?.kind === 'formsubmit' ? formSubmitEndpoint(provider.to) : null;
+}
+
 const FORMAT_LABEL: Record<ContactRequest['format'], string> = {
   online: 'Online',
   'online-bodywork': 'Online and bodywork',

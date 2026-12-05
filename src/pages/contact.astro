@@ -4,12 +4,13 @@ import Eyebrow from '../components/Eyebrow.astro';
 import ContactForm from '../components/ContactForm.astro';
 import OrganicShape from '../components/OrganicShape.astro';
 import { getContent } from '../content';
-import { isContactFormActive } from '../lib/contact/server';
+import { formSubmitBrowserEndpoint, isContactFormActive } from '../lib/contact/server';
 
 const { contact } = getContent();
 // Evaluated at build time (server side). Secrets are never sent to the browser;
 // the endpoint re-checks the configuration on every request.
 const active = isContactFormActive();
+const formSubmitUrl = formSubmitBrowserEndpoint();
 ---
 
 <BaseLayout title={contact.meta.title} description={contact.meta.description}>
@@ -42,7 +43,7 @@ const active = isContactFormActive();
       <div class="lg:col-span-7">
         <div class="rounded-[var(--radius-frame)] border border-forest/15 bg-ivory-light/70 p-6 sm:p-10">
           <h2 class="sr-only">{contact.form.legend}</h2>
-          <ContactForm active={active} />
+          <ContactForm active={active} formSubmitUrl={formSubmitUrl} />
         </div>
       </div>
     </div>

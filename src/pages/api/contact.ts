@@ -63,7 +63,7 @@ export const POST: APIRoute = async ({ request, url }) => {
   const sent = await deliver(result.data, submissionId, url.origin);
   if (sent.outcome === 'sent') return respond(wantsJson, 'sent', 200);
   if (sent.outcome === 'activation') return respond(wantsJson, 'activation', 502);
-  return respond(wantsJson, 'error', 502, { detail: sent.detail });
+  return respond(wantsJson, 'error', 502);
 };
 
 export const ALL: APIRoute = () =>
