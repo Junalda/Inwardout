@@ -13,6 +13,7 @@
  * link is opened, delivery fails and the form shows an error. Success is
  * returned only when the provider confirms the send.
  */
+import { request as httpsRequest } from 'node:https';
 import {
   CONTACT_PROVIDER,
   RESEND_API_KEY,
@@ -99,6 +100,45 @@ function plainText(r: ContactRequest): string {
 
 export type DeliveryResult = 'sent' | 'activation' | 'failed';
 
+/** HTTPS POST that preserves Origin and Referer. Returns the parsed JSON body when there is one. */
+function postFormSubmit(
+  url: string,
+  headers: Record<string, string>,
+  body: string,
+  signal: AbortSignal,
+): Promise<{ status: number; body: unknown }> {
+  return new Promise((resolve, reject) => {
+    const target = new URL(url);
+    const req = httpsRequest(
+      {
+        hostname: target.hostname,
+        path: `${target.pathname}${target.search}`,
+        method: 'POST',
+        headers: { ...headers, 'Content-Length': Buffer.byteLength(body) },
+      },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () => {
+          const text = Buffer.concat(chunks).toString('utf8');
+          let parsed: unknown = null;
+          try {
+            parsed = text ? JSON.parse(text) : null;
+          } catch {
+            parsed = null;
+          }
+          resolve({ status: res.statusCode ?? 0, body: parsed });
+        });
+      },
+    );
+    const abort = () => req.destroy(Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' }));
+    if (signal.aborted) abort();
+    else signal.addEventListener('abort', abort, { once: true });
+    req.on('error', reject);
+    req.end(body);
+  });
+}
+
 export async function deliver(request: ContactRequest, submissionId: string, requestOrigin?: string): Promise<DeliveryResult> {
   const provider = getProvider();
   if (!provider) return 'failed';
@@ -147,24 +187,24 @@ export async function deliver(request: ContactRequest, submissionId: string, req
       if (request.company) fields['Company / role'] = request.company;
 
       const site = formSubmitSiteHeaders(requestOrigin);
-      const res = await fetch(formSubmitEndpoint(provider.to), {
-        method: 'POST',
-        signal: controller.signal,
-        headers: {
+      // fetch() may drop Origin and Referer. FormSubmit rejects the post without them.
+      const posted = await postFormSubmit(
+        formSubmitEndpoint(provider.to),
+        {
           'Content-Type': 'application/json',
           Accept: 'application/json',
           Origin: site.origin,
           Referer: site.referer,
         },
-        body: JSON.stringify(fields),
-      });
-      const payload: unknown = await res.json().catch(() => null);
-      const outcome = classifyFormSubmit(res.status, payload);
+        JSON.stringify(fields),
+        controller.signal,
+      );
+      const outcome = classifyFormSubmit(posted.status, posted.body);
       if (outcome !== 'sent') {
         // Status plus FormSubmit's own message. Never log the form contents.
-        const detail = formSubmitFailureMessage(payload);
+        const detail = formSubmitFailureMessage(posted.body);
         console.error(
-          `[contact] formsubmit delivery failed with status ${res.status}${outcome === 'activation' ? ' (mailbox activation still required)' : ''}${detail ? `: ${detail}` : ''}`,
+          `[contact] formsubmit delivery failed with status ${posted.status} via ${new URL(site.origin).host}${outcome === 'activation' ? ' (mailbox activation still required)' : ''}${detail ? `: ${detail}` : ''}`,
         );
       }
       return outcome;
