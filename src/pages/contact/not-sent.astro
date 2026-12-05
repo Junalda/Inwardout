@@ -22,7 +22,8 @@ const reasons = Object.entries(p.reasons);
   </section>
   <script>
     const reason = new URLSearchParams(location.search).get('reason');
-    const el = document.querySelector<HTMLElement>(`.reason[data-reason="${reason === 'inactive' || reason === 'invalid' ? reason : 'error'}"]`);
+    const known = reason === 'inactive' || reason === 'invalid' || reason === 'activation' ? reason : 'error';
+    const el = document.querySelector<HTMLElement>(`.reason[data-reason="${known}"]`);
     if (el) el.hidden = false;
   </script>
 </BaseLayout>

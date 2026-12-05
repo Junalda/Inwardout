@@ -39,7 +39,7 @@ export const privacy = {
     {
       title: 'How it is processed',
       paragraphs: [
-        'Form submissions are processed by a server-side function on the hosting platform (Vercel) and passed on to an email or form service. Which service is used, where it stores data and for how long: to be completed.',
+        'Form submissions are processed by a server-side function on the hosting platform (Vercel). By default they are emailed to jan@inwardout.life through FormSubmit. A different email service can be configured instead. Where messages are stored and for how long: to be completed.',
         'Retention period of requests: to be completed.',
       ],
     },

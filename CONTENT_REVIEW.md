@@ -63,7 +63,7 @@ Toekomstige ideeën (retreats, relatiebegeleiding, gezinsprogramma’s) zijn **n
 
 | | Punt | Huidige stand | Nodig |
 | --- | --- | --- | --- |
-| ☐ | **Formulierdienst** | Niet geconfigureerd, dus het formulier is inactief en toont een melding. Ondersteund: Resend (e-mail) of een HTTPS-webhook (bijvoorbeeld Formspree, Make, Zapier, n8n). | Keuze van de dienst, API-sleutel of webhook-URL, ontvangstadres en een geverifieerd afzenderdomein (voor Resend). |
+| ◐ | **Formulierdienst** | Standaard via FormSubmit naar jan@inwardout.life. Jan moet eenmalig de activatiemail van FormSubmit openen. Resend of een HTTPS-webhook hebben voorrang zodra ze volledig zijn ingesteld. | Activatiemail bevestigen. Optioneel later Resend (`RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, geverifieerd afzenderdomein) of `CONTACT_WEBHOOK_URL`. |
 | ☐ | **Boekingslink** | Geen; alle primaire CTA’s gaan naar `/contact`. Instelbaar via `PUBLIC_BOOKING_URL`. | Eventuele boekingslink (bijvoorbeeld een agendatool). |
 | ☐ | **Privacytekst** | Conceptpagina `/privacy`: noindex, niet in de sitemap, gemarkeerd als "Draft". Onderdelen met "to be completed" ontbreken nog. | Definitieve privacyverklaring (AVG/GDPR): verwerkingsverantwoordelijke, verwerkers (Vercel, formulierdienst), bewaartermijn, rechten, contact. |
 | ☐ | Cookie-/analyticsmelding | Er is geen analytics en zijn geen cookies, dus er is geen banner nodig. | Opnieuw beoordelen als analytics wordt ingeschakeld. |

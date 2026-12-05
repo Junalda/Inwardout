@@ -71,6 +71,7 @@ export const contact = {
     generic: 'Your request could not be sent. Please try again in a moment.',
     network: 'Your request could not be sent because of a connection problem. Please check your connection and try again.',
     rejected: 'Your request could not be processed. Please check the form and try again.',
+    activation: 'Your request could not be delivered yet. Please email jan@inwardout.life and he will get back to you.',
   },
 
   success: {
@@ -92,6 +93,7 @@ export const contact = {
       inactive: 'The contact form is not active yet. Nothing was submitted.',
       invalid: 'Some fields were missing or not filled in correctly.',
       error: 'Something went wrong while sending your request.',
+      activation: 'Your request could not be delivered yet. Please email jan@inwardout.life and he will get back to you.',
     },
     text: 'Please go back to the form and try again.',
     back: 'Back to the form',
