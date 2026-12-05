@@ -98,7 +98,10 @@ function plainText(r: ContactRequest): string {
   ].join('\n');
 }
 
-export type DeliveryResult = 'sent' | 'activation' | 'failed';
+export type DeliveryResult =
+  | { outcome: 'sent' }
+  | { outcome: 'activation' }
+  | { outcome: 'failed'; detail: string };
 
 /** HTTPS POST that preserves Origin and Referer. Returns the parsed JSON body when there is one. */
 function postFormSubmit(
@@ -106,7 +109,7 @@ function postFormSubmit(
   headers: Record<string, string>,
   body: string,
   signal: AbortSignal,
-): Promise<{ status: number; body: unknown }> {
+): Promise<{ status: number; body: unknown; text: string }> {
   return new Promise((resolve, reject) => {
     const target = new URL(url);
     const req = httpsRequest(
@@ -127,7 +130,7 @@ function postFormSubmit(
           } catch {
             parsed = null;
           }
-          resolve({ status: res.statusCode ?? 0, body: parsed });
+          resolve({ status: res.statusCode ?? 0, body: parsed, text });
         });
       },
     );
@@ -139,9 +142,24 @@ function postFormSubmit(
   });
 }
 
+function failureDetail(status: number | undefined, text: string | undefined, err?: unknown): string {
+  const message = formSubmitFailureMessage(safeJson(text));
+  const snippet = (message ?? text ?? (err instanceof Error ? err.name : 'unknown')).replace(/\s+/g, ' ').trim().slice(0, 180);
+  return status === undefined ? snippet : `${status} ${snippet}`;
+}
+
+function safeJson(text: string | undefined): unknown {
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
 export async function deliver(request: ContactRequest, submissionId: string, requestOrigin?: string): Promise<DeliveryResult> {
   const provider = getProvider();
-  if (!provider) return 'failed';
+  if (!provider) return { outcome: 'failed', detail: 'no provider' };
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10_000);
@@ -166,9 +184,9 @@ export async function deliver(request: ContactRequest, submissionId: string, req
       });
       if (!res.ok) {
         console.error(`[contact] resend delivery failed with status ${res.status}`);
-        return 'failed';
+        return { outcome: 'failed', detail: `resend ${res.status}` };
       }
-      return 'sent';
+      return { outcome: 'sent' };
     }
 
     if (provider.kind === 'formsubmit') {
@@ -200,14 +218,13 @@ export async function deliver(request: ContactRequest, submissionId: string, req
         controller.signal,
       );
       const outcome = classifyFormSubmit(posted.status, posted.body);
-      if (outcome !== 'sent') {
-        // Status plus FormSubmit's own message. Never log the form contents.
-        const detail = formSubmitFailureMessage(posted.body);
-        console.error(
-          `[contact] formsubmit delivery failed with status ${posted.status} via ${new URL(site.origin).host}${outcome === 'activation' ? ' (mailbox activation still required)' : ''}${detail ? `: ${detail}` : ''}`,
-        );
-      }
-      return outcome;
+      if (outcome === 'sent') return { outcome: 'sent' };
+      const detail = failureDetail(posted.status, posted.text);
+      console.error(
+        `[contact] formsubmit delivery failed via ${new URL(site.origin).host}${outcome === 'activation' ? ' (mailbox activation still required)' : ''}: ${detail}`,
+      );
+      if (outcome === 'activation') return { outcome: 'activation' };
+      return { outcome: 'failed', detail };
     }
 
     const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json' };
@@ -226,12 +243,13 @@ export async function deliver(request: ContactRequest, submissionId: string, req
     });
     if (!res.ok) {
       console.error(`[contact] webhook delivery failed with status ${res.status}`);
-      return 'failed';
+      return { outcome: 'failed', detail: `webhook ${res.status}` };
     }
-    return 'sent';
+    return { outcome: 'sent' };
   } catch (err) {
-    console.error(`[contact] ${provider.kind} delivery error: ${err instanceof Error ? err.name : 'unknown'}`);
-    return 'failed';
+    const detail = failureDetail(undefined, undefined, err);
+    console.error(`[contact] ${provider.kind} delivery error: ${detail}`);
+    return { outcome: 'failed', detail };
   } finally {
     clearTimeout(timer);
   }

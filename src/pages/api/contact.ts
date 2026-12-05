@@ -61,9 +61,9 @@ export const POST: APIRoute = async ({ request, url }) => {
   const submissionId = /^[a-zA-Z0-9-]{8,64}$/.test(idRaw) ? idRaw : crypto.randomUUID();
 
   const sent = await deliver(result.data, submissionId, url.origin);
-  if (sent === 'sent') return respond(wantsJson, 'sent', 200);
-  if (sent === 'activation') return respond(wantsJson, 'activation', 502);
-  return respond(wantsJson, 'error', 502);
+  if (sent.outcome === 'sent') return respond(wantsJson, 'sent', 200);
+  if (sent.outcome === 'activation') return respond(wantsJson, 'activation', 502);
+  return respond(wantsJson, 'error', 502, { detail: sent.detail });
 };
 
 export const ALL: APIRoute = () =>
