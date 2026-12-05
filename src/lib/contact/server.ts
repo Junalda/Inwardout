@@ -21,7 +21,14 @@ import {
   CONTACT_WEBHOOK_URL,
   CONTACT_WEBHOOK_TOKEN,
 } from 'astro:env/server';
-import { classifyFormSubmit, DEFAULT_CONTACT_TO_EMAIL, formSubmitEndpoint, isSafeInbox } from './formsubmit';
+import {
+  classifyFormSubmit,
+  DEFAULT_CONTACT_TO_EMAIL,
+  formSubmitEndpoint,
+  formSubmitFailureMessage,
+  formSubmitSiteHeaders,
+  isSafeInbox,
+} from './formsubmit';
 import type { ContactRequest } from './validation';
 
 type Provider =
@@ -92,7 +99,7 @@ function plainText(r: ContactRequest): string {
 
 export type DeliveryResult = 'sent' | 'activation' | 'failed';
 
-export async function deliver(request: ContactRequest, submissionId: string): Promise<DeliveryResult> {
+export async function deliver(request: ContactRequest, submissionId: string, requestOrigin?: string): Promise<DeliveryResult> {
   const provider = getProvider();
   if (!provider) return 'failed';
 
@@ -139,18 +146,25 @@ export async function deliver(request: ContactRequest, submissionId: string): Pr
       };
       if (request.company) fields['Company / role'] = request.company;
 
+      const site = formSubmitSiteHeaders(requestOrigin);
       const res = await fetch(formSubmitEndpoint(provider.to), {
         method: 'POST',
         signal: controller.signal,
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Origin: site.origin,
+          Referer: site.referer,
+        },
         body: JSON.stringify(fields),
       });
       const payload: unknown = await res.json().catch(() => null);
       const outcome = classifyFormSubmit(res.status, payload);
       if (outcome !== 'sent') {
-        // Status and a fixed reason only. Never log the form contents.
+        // Status plus FormSubmit's own message. Never log the form contents.
+        const detail = formSubmitFailureMessage(payload);
         console.error(
-          `[contact] formsubmit delivery failed with status ${res.status}${outcome === 'activation' ? ' (mailbox activation still required)' : ''}`,
+          `[contact] formsubmit delivery failed with status ${res.status}${outcome === 'activation' ? ' (mailbox activation still required)' : ''}${detail ? `: ${detail}` : ''}`,
         );
       }
       return outcome;

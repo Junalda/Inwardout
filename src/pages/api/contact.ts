@@ -60,7 +60,7 @@ export const POST: APIRoute = async ({ request, url }) => {
   const idRaw = typeof raw.submissionId === 'string' ? raw.submissionId : '';
   const submissionId = /^[a-zA-Z0-9-]{8,64}$/.test(idRaw) ? idRaw : crypto.randomUUID();
 
-  const sent = await deliver(result.data, submissionId);
+  const sent = await deliver(result.data, submissionId, url.origin);
   if (sent === 'sent') return respond(wantsJson, 'sent', 200);
   if (sent === 'activation') return respond(wantsJson, 'activation', 502);
   return respond(wantsJson, 'error', 502);

@@ -19,6 +19,40 @@ export function formSubmitEndpoint(inbox: string): string {
   return `https://formsubmit.co/ajax/${inbox}`;
 }
 
+/**
+ * FormSubmit rejects requests that have no Origin and Referer. Only this
+ * site's own hosts are forwarded. Anything else uses the production site.
+ */
+const TRUSTED_HOSTS = new Set(['www.inwardout.life', 'staging.inwardout.life']);
+const FALLBACK_ORIGIN = 'https://www.inwardout.life';
+
+export function formSubmitSiteHeaders(requestOrigin: string | undefined): { origin: string; referer: string } {
+  const origin = trustedOrigin(requestOrigin) ?? FALLBACK_ORIGIN;
+  return { origin, referer: `${origin}/contact` };
+}
+
+function trustedOrigin(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:') return undefined;
+    if (!TRUSTED_HOSTS.has(url.hostname)) return undefined;
+    return url.origin;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Provider message from a rejected FormSubmit body, for server logs only. */
+export function formSubmitFailureMessage(body: unknown): string | undefined {
+  if (!body || typeof body !== 'object') return undefined;
+  const record = body as { success?: unknown; message?: unknown };
+  const rejected = record.success === false || record.success === 'false' || record.success === undefined;
+  if (!rejected || typeof record.message !== 'string') return undefined;
+  const message = record.message.replace(/\s+/g, ' ').trim();
+  return message ? message.slice(0, 300) : undefined;
+}
+
 export type FormSubmitOutcome = 'sent' | 'activation' | 'failed';
 
 export function classifyFormSubmit(status: number, body: unknown): FormSubmitOutcome {
