@@ -13,6 +13,7 @@
  * link is opened, delivery fails and the form shows an error. Success is
  * returned only when the provider confirms the send.
  */
+import { request as httpsRequest } from 'node:https';
 import {
   CONTACT_PROVIDER,
   RESEND_API_KEY,
@@ -21,7 +22,14 @@ import {
   CONTACT_WEBHOOK_URL,
   CONTACT_WEBHOOK_TOKEN,
 } from 'astro:env/server';
-import { classifyFormSubmit, DEFAULT_CONTACT_TO_EMAIL, formSubmitEndpoint, isSafeInbox } from './formsubmit';
+import {
+  classifyFormSubmit,
+  DEFAULT_CONTACT_TO_EMAIL,
+  formSubmitEndpoint,
+  formSubmitFailureMessage,
+  formSubmitSiteHeaders,
+  isSafeInbox,
+} from './formsubmit';
 import type { ContactRequest } from './validation';
 
 type Provider =
@@ -70,6 +78,15 @@ export function isContactFormActive(): boolean {
   return getProvider() !== null;
 }
 
+/**
+ * FormSubmit is called from the visitor's browser. Vercel's server address is
+ * stopped by Cloudflare before FormSubmit can see Origin or Referer.
+ */
+export function formSubmitBrowserEndpoint(): string | null {
+  const provider = getProvider();
+  return provider?.kind === 'formsubmit' ? formSubmitEndpoint(provider.to) : null;
+}
+
 const FORMAT_LABEL: Record<ContactRequest['format'], string> = {
   online: 'Online',
   'online-bodywork': 'Online and bodywork',
@@ -90,11 +107,68 @@ function plainText(r: ContactRequest): string {
   ].join('\n');
 }
 
-export type DeliveryResult = 'sent' | 'activation' | 'failed';
+export type DeliveryResult =
+  | { outcome: 'sent' }
+  | { outcome: 'activation' }
+  | { outcome: 'failed'; detail: string };
 
-export async function deliver(request: ContactRequest, submissionId: string): Promise<DeliveryResult> {
+/** HTTPS POST that preserves Origin and Referer. Returns the parsed JSON body when there is one. */
+function postFormSubmit(
+  url: string,
+  headers: Record<string, string>,
+  body: string,
+  signal: AbortSignal,
+): Promise<{ status: number; body: unknown; text: string }> {
+  return new Promise((resolve, reject) => {
+    const target = new URL(url);
+    const req = httpsRequest(
+      {
+        hostname: target.hostname,
+        path: `${target.pathname}${target.search}`,
+        method: 'POST',
+        headers: { ...headers, 'Content-Length': Buffer.byteLength(body) },
+      },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () => {
+          const text = Buffer.concat(chunks).toString('utf8');
+          let parsed: unknown = null;
+          try {
+            parsed = text ? JSON.parse(text) : null;
+          } catch {
+            parsed = null;
+          }
+          resolve({ status: res.statusCode ?? 0, body: parsed, text });
+        });
+      },
+    );
+    const abort = () => req.destroy(Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' }));
+    if (signal.aborted) abort();
+    else signal.addEventListener('abort', abort, { once: true });
+    req.on('error', reject);
+    req.end(body);
+  });
+}
+
+function failureDetail(status: number | undefined, text: string | undefined, err?: unknown): string {
+  const message = formSubmitFailureMessage(safeJson(text));
+  const snippet = (message ?? text ?? (err instanceof Error ? err.name : 'unknown')).replace(/\s+/g, ' ').trim().slice(0, 180);
+  return status === undefined ? snippet : `${status} ${snippet}`;
+}
+
+function safeJson(text: string | undefined): unknown {
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+export async function deliver(request: ContactRequest, submissionId: string, requestOrigin?: string): Promise<DeliveryResult> {
   const provider = getProvider();
-  if (!provider) return 'failed';
+  if (!provider) return { outcome: 'failed', detail: 'no provider' };
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10_000);
@@ -119,9 +193,9 @@ export async function deliver(request: ContactRequest, submissionId: string): Pr
       });
       if (!res.ok) {
         console.error(`[contact] resend delivery failed with status ${res.status}`);
-        return 'failed';
+        return { outcome: 'failed', detail: `resend ${res.status}` };
       }
-      return 'sent';
+      return { outcome: 'sent' };
     }
 
     if (provider.kind === 'formsubmit') {
@@ -139,21 +213,27 @@ export async function deliver(request: ContactRequest, submissionId: string): Pr
       };
       if (request.company) fields['Company / role'] = request.company;
 
-      const res = await fetch(formSubmitEndpoint(provider.to), {
-        method: 'POST',
-        signal: controller.signal,
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(fields),
-      });
-      const payload: unknown = await res.json().catch(() => null);
-      const outcome = classifyFormSubmit(res.status, payload);
-      if (outcome !== 'sent') {
-        // Status and a fixed reason only. Never log the form contents.
-        console.error(
-          `[contact] formsubmit delivery failed with status ${res.status}${outcome === 'activation' ? ' (mailbox activation still required)' : ''}`,
-        );
-      }
-      return outcome;
+      const site = formSubmitSiteHeaders(requestOrigin);
+      // fetch() may drop Origin and Referer. FormSubmit rejects the post without them.
+      const posted = await postFormSubmit(
+        formSubmitEndpoint(provider.to),
+        {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Origin: site.origin,
+          Referer: site.referer,
+        },
+        JSON.stringify(fields),
+        controller.signal,
+      );
+      const outcome = classifyFormSubmit(posted.status, posted.body);
+      if (outcome === 'sent') return { outcome: 'sent' };
+      const detail = failureDetail(posted.status, posted.text);
+      console.error(
+        `[contact] formsubmit delivery failed via ${new URL(site.origin).host}${outcome === 'activation' ? ' (mailbox activation still required)' : ''}: ${detail}`,
+      );
+      if (outcome === 'activation') return { outcome: 'activation' };
+      return { outcome: 'failed', detail };
     }
 
     const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json' };
@@ -172,12 +252,13 @@ export async function deliver(request: ContactRequest, submissionId: string): Pr
     });
     if (!res.ok) {
       console.error(`[contact] webhook delivery failed with status ${res.status}`);
-      return 'failed';
+      return { outcome: 'failed', detail: `webhook ${res.status}` };
     }
-    return 'sent';
+    return { outcome: 'sent' };
   } catch (err) {
-    console.error(`[contact] ${provider.kind} delivery error: ${err instanceof Error ? err.name : 'unknown'}`);
-    return 'failed';
+    const detail = failureDetail(undefined, undefined, err);
+    console.error(`[contact] ${provider.kind} delivery error: ${detail}`);
+    return { outcome: 'failed', detail };
   } finally {
     clearTimeout(timer);
   }
