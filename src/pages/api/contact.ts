@@ -11,7 +11,7 @@ import { routes } from '../../data/settings';
 export const prerender = false;
 
 const MAX_BODY_BYTES = 20_000;
-type Outcome = 'sent' | 'inactive' | 'invalid' | 'error';
+type Outcome = 'sent' | 'inactive' | 'activation' | 'invalid' | 'error';
 
 function respond(wantsJson: boolean, outcome: Outcome, status: number, extra: Record<string, unknown> = {}) {
   if (wantsJson) {
@@ -61,7 +61,9 @@ export const POST: APIRoute = async ({ request, url }) => {
   const submissionId = /^[a-zA-Z0-9-]{8,64}$/.test(idRaw) ? idRaw : crypto.randomUUID();
 
   const sent = await deliver(result.data, submissionId);
-  return sent ? respond(wantsJson, 'sent', 200) : respond(wantsJson, 'error', 502);
+  if (sent === 'sent') return respond(wantsJson, 'sent', 200);
+  if (sent === 'activation') return respond(wantsJson, 'activation', 502);
+  return respond(wantsJson, 'error', 502);
 };
 
 export const ALL: APIRoute = () =>

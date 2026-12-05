@@ -52,7 +52,7 @@ or deploy a Vercel preview.
 | Programme facts, **price publication**, group sessions | `src/data/programmes.ts` |
 | Colours, fonts, type scale, spacing | `@theme` block in `src/styles/global.css` |
 | Contact form rules (client and server) | `src/lib/contact/validation.ts` |
-| Form delivery (Resend / webhook) | `src/lib/contact/server.ts`, endpoint `src/pages/api/contact.ts` |
+| Form delivery (FormSubmit, or Resend / webhook) | `src/lib/contact/server.ts`, endpoint `src/pages/api/contact.ts` |
 | Structured data (schema.org) | `src/lib/structured-data.ts` |
 | OG image, favicon, touch icon | `public/`, regenerate with `node scripts/generate-brand-assets.mjs` (needs Playwright) |
 
@@ -70,19 +70,18 @@ See [`.env.example`](./.env.example). On Vercel: *Project → Settings → Envir
 | `PUBLIC_ALLOW_INDEXING` | `false` | Indexing is only allowed when this is `true` **and** `SITE_URL` is set. |
 | `PUBLIC_BOOKING_URL` | empty | If set, every "Request an introductory conversation" CTA links there instead of `/contact`. |
 | `PUBLIC_ANALYTICS_ENABLED` | `false` | Loads Vercel Web Analytics and sends CTA events. |
-| `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | empty | Form delivery by email via Resend. |
-| `CONTACT_WEBHOOK_URL`, `CONTACT_WEBHOOK_TOKEN` | empty | Form delivery as JSON POST to a form service or automation (HTTPS only). |
-| `CONTACT_PROVIDER` | auto | Force `resend` or `webhook`. |
+| `CONTACT_TO_EMAIL` | `jan@inwardout.life` | Inbox for form requests. |
+| `RESEND_API_KEY`, `CONTACT_FROM_EMAIL` | empty | When both are set, requests are emailed via Resend instead of FormSubmit. |
+| `CONTACT_WEBHOOK_URL`, `CONTACT_WEBHOOK_TOKEN` | empty | When Resend is not set, POST JSON to this HTTPS webhook instead of FormSubmit. |
+| `CONTACT_PROVIDER` | auto | Force `resend` or `webhook`. Forcing either one turns the FormSubmit default off. |
 
 Server variables are read through `astro:env/server` and never reach the browser.
 
 ### Contact form behaviour
 
-- **Not configured** (default): the form is visible and validates, but a notice says it is not active yet.
-  Submitting valid data shows "Not sent… nothing was submitted". No request is made, and no success is simulated.
-  The endpoint itself also refuses with `503`.
-- **Configured:** the success message appears **only** after the provider returns a 2xx status.
-  Provider errors show a clear error message.
+- **Default:** a valid request is emailed to `jan@inwardout.life` through FormSubmit (`https://formsubmit.co/ajax/jan@inwardout.life`), unless `CONTACT_TO_EMAIL` sets a different inbox. FormSubmit sends one activation email to that address. Until the link in it is opened, the form shows an error and asks the visitor to email Jan directly. Nothing is marked successful unless FormSubmit confirms the send.
+- **Resend or webhook:** when those variables are complete they take priority over FormSubmit. Forcing `CONTACT_PROVIDER` to `resend` or `webhook` without a complete setup leaves the form inactive (`503`, and the "not active yet" notice).
+- The success message appears **only** after the provider confirms delivery. Provider errors stay on the form.
 - Validation is shared between browser and server (`validation.ts`). There is a honeypot field,
   a same-origin check, a body size limit, protection against double submission (button lock plus an
   idempotency key for Resend) and a fallback for posts without JavaScript (303 redirect to the result pages).

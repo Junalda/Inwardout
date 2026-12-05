@@ -21,7 +21,7 @@ geen domeininstellingen gewijzigd.
 - [ ] Een preview-deploy controleren (noindex blijft actief)
 - [ ] Omgevingsvariabelen instellen (Production; voor Preview bewust níet `PUBLIC_ALLOW_INDEXING`):
   - [ ] `SITE_URL=https://<definitief-domein>`
-  - [ ] Formulier: `RESEND_API_KEY` + `CONTACT_TO_EMAIL` + `CONTACT_FROM_EMAIL`, **of** `CONTACT_WEBHOOK_URL` (+ `CONTACT_WEBHOOK_TOKEN`)
+  - [ ] Formulier: standaard FormSubmit naar `jan@inwardout.life` (activatiemail eenmalig openen). Optioneel in plaats daarvan `RESEND_API_KEY` + `CONTACT_FROM_EMAIL` (+ `CONTACT_TO_EMAIL`), **of** `CONTACT_WEBHOOK_URL` (+ `CONTACT_WEBHOOK_TOKEN`)
   - [ ] Optioneel `PUBLIC_BOOKING_URL`
   - [ ] Optioneel `PUBLIC_ANALYTICS_ENABLED=true` (en Web Analytics aanzetten in het dashboard)
 - [ ] Bij Resend: afzenderdomein geverifieerd (SPF/DKIM)

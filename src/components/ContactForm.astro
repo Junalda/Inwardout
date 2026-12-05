@@ -182,7 +182,7 @@ const errorCls = 'field-error mt-2 flex gap-2 text-sm font-medium text-error';
 <script>
   import { normalise, validate, validateField, FIELD_ORDER, type FieldName, type ErrorKey } from '../lib/contact/validation';
 
-  type Messages = Record<ErrorKey | 'generic' | 'network' | 'rejected' | 'inactive' | 'submitting' | 'submit', string>;
+  type Messages = Record<ErrorKey | 'generic' | 'network' | 'rejected' | 'activation' | 'inactive' | 'submitting' | 'submit', string>;
 
   for (const root of document.querySelectorAll<HTMLElement>('.contact-form-root')) {
     const form = root.querySelector<HTMLFormElement>('form.contact-form');
@@ -326,6 +326,7 @@ const errorCls = 'field-error mt-2 flex gap-2 text-sm font-medium text-error';
 
         document.dispatchEvent(new CustomEvent('inwardout:form', { detail: { status: body.outcome ?? 'error' } }));
         if (body.outcome === 'inactive') setStatus(msg.inactive, 'error');
+        else if (body.outcome === 'activation') setStatus(msg.activation, 'error');
         else if (body.outcome === 'invalid' && body.errors && Object.keys(body.errors).length) {
           for (const field of FIELD_ORDER) showFieldError(field, body.errors[field]);
           renderSummary(body.errors);
