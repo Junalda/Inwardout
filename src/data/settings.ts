@@ -28,6 +28,13 @@ export const routes = {
 
 export type RouteKey = keyof typeof routes;
 
+/**
+ * Free introductory conversation on Jan's calendar.
+ * Shown beside the contact form. It does not replace the form,
+ * and it does not change where the primary call to action points.
+ */
+export const kennismakingUrl = 'https://calendly.com/jan-inwardout';
+
 /** Main navigation (order matters). The contact CTA is rendered separately. */
 export const mainNav = ['approach', 'programmes', 'about', 'faq'] as const satisfies readonly RouteKey[];
 
