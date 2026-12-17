@@ -1,0 +1,50 @@
+---
+/**
+ * Free introductory conversation on Jan's calendar, beside the contact form.
+ * A plain link (no embed script) so the page stays light and works without JavaScript.
+ */
+import Eyebrow from './Eyebrow.astro';
+import CtaLink from './CtaLink.astro';
+import { getContent } from '../content';
+import { kennismakingUrl } from '../data/settings';
+
+interface Props {
+  /** Stable analytics id, e.g. "start-calendly". */
+  cta: string;
+  level?: 2 | 3;
+  /** Stay in view beside a long form. Only from the lg breakpoint up. */
+  sticky?: boolean;
+}
+const { cta, level = 2, sticky = false } = Astro.props;
+const { contact } = getContent();
+const b = contact.booking;
+const Heading = level === 3 ? 'h3' : 'h2';
+---
+
+<aside
+  class:list={[
+    'on-dark rounded-[var(--radius-frame)] bg-forest p-6 text-sage sm:p-8',
+    sticky && 'self-start lg:sticky lg:top-28',
+  ]}
+  aria-labelledby="booking-title"
+>
+  <Eyebrow tone="dark">{b.eyebrow}</Eyebrow>
+  <Heading id="booking-title" class="mt-4 text-display-sm text-ivory">{b.title}</Heading>
+  <p class="mt-4 text-[1.02rem] leading-relaxed">{b.text}</p>
+  <ul class="mt-6 space-y-3">
+    {
+      b.points.map((item) => (
+        <li class="flex gap-4">
+          <span aria-hidden="true" class="mt-[0.85em] h-px w-5 shrink-0 bg-copper" />
+          <span>{item}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="mt-8">
+    <CtaLink href={kennismakingUrl} external cta={cta} tone="dark" class="w-full">
+      {b.button}
+    </CtaLink>
+  </div>
+  <p class="mt-5 text-sm leading-relaxed">{b.note}</p>
+</aside>

@@ -1,8 +1,9 @@
 ---
 /**
- * /start: standalone conversion page. One promise, one repeated CTA
- * (the site's existing introductory-conversation link), minimal navigation.
- * Copy is taken from the rest of the site. No prices, testimonials or client names.
+ * /start: standalone conversion page. One promise, repeated introductory
+ * conversation links, then the contact form beside a free calendar booking.
+ * Minimal navigation. Copy is taken from the rest of the site.
+ * No prices, testimonials or client names.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Eyebrow from '../components/Eyebrow.astro';
@@ -10,11 +11,14 @@ import PrimaryCta from '../components/PrimaryCta.astro';
 import Portrait from '../components/Portrait.astro';
 import ProgrammeOverview from '../components/ProgrammeOverview.astro';
 import Accordion from '../components/Accordion.astro';
-import ClosingInvitation from '../components/ClosingInvitation.astro';
+import ContactChoice from '../components/ContactChoice.astro';
 import { getContent } from '../content';
+import { formSubmitBrowserEndpoint, isContactFormActive } from '../lib/contact/server';
 import { faqJsonLd, organisationJsonLd, personJsonLd, serviceJsonLd } from '../lib/structured-data';
 
-const { start, site, home, faq, approach, programmesPage } = getContent();
+const { start, site, home, faq, approach, programmesPage, contact } = getContent();
+const active = isContactFormActive();
+const formSubmitUrl = formSubmitBrowserEndpoint();
 
 const faqOrder = [
   'who-is-this-for',
@@ -207,7 +211,16 @@ const startFaq = faqOrder.flatMap((id) => faq.groups.flatMap((group) => group.it
     </div>
   </section>
 
-  <ClosingInvitation title={start.closing.title} text={start.closing.text} cta="start-closing-primary" />
+  <section class="border-t border-line py-14 sm:py-20" aria-labelledby="start-contact-title" id="conversation">
+    <div class="container-page">
+      <Eyebrow class="mb-5">{contact.hero.eyebrow}</Eyebrow>
+      <h2 id="start-contact-title" class="max-w-3xl text-display-lg">{start.closing.title}</h2>
+      <p class="mt-6 max-w-2xl text-lead text-moss">{start.closing.text}</p>
+      <div class="mt-12">
+        <ContactChoice active={active} formSubmitUrl={formSubmitUrl} ctaPrefix="start" headingLevel={3} />
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>

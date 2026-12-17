@@ -9,7 +9,25 @@ export const contact = {
   hero: {
     eyebrow: 'Contact',
     title: 'Request an introductory conversation',
-    lead: 'Tell Jan a little about yourself and what you would like to explore. He will get back to you to arrange a conversation.',
+    lead: 'Tell Jan a little about yourself, or book a free time directly. There is no obligation, and nothing is paid in advance.',
+  },
+
+  write: {
+    title: 'Send a message first',
+    text: 'If you would like to share a little more before you meet, tell Jan what you would like to explore. A few sentences are enough, and he will get back to you.',
+  },
+
+  booking: {
+    eyebrow: 'Free conversation',
+    title: 'Book a time with Jan',
+    text: 'Prefer to choose a moment yourself? Book a free introductory conversation with Jan.',
+    points: [
+      'A calm conversation about where you are',
+      'Free, and without any obligation',
+      'Nothing to pay in advance',
+    ],
+    button: 'Book a free conversation',
+    note: 'Opens the calendar in a new tab. You can still send a message if you would like to share a little more first.',
   },
 
   aside: {
