@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Eyebrow from '../components/Eyebrow.astro';
-import ContactForm from '../components/ContactForm.astro';
+import ContactChoice from '../components/ContactChoice.astro';
 import OrganicShape from '../components/OrganicShape.astro';
 import { getContent } from '../content';
 import { formSubmitBrowserEndpoint, isContactFormActive } from '../lib/contact/server';
@@ -16,14 +16,16 @@ const formSubmitUrl = formSubmitBrowserEndpoint();
 <BaseLayout title={contact.meta.title} description={contact.meta.description}>
   <section class="relative overflow-hidden">
     <OrganicShape variant="ripple" class="pointer-events-none absolute -top-32 -left-40 w-[30rem] text-forest/10" />
-    <div class="container-page relative grid gap-14 pt-14 pb-section sm:pt-20 lg:grid-cols-12 lg:gap-12 lg:pt-24">
-      <div class="lg:col-span-5">
-        <div class="lg:sticky lg:top-32">
-          <Eyebrow class="mb-6">{contact.hero.eyebrow}</Eyebrow>
-          <h1 class="text-display-xl">{contact.hero.title}</h1>
-          <p class="mt-7 text-lead text-moss">{contact.hero.lead}</p>
+    <div class="container-page relative pt-14 pb-section sm:pt-20 lg:pt-24">
+      <div class="max-w-3xl">
+        <Eyebrow class="mb-6">{contact.hero.eyebrow}</Eyebrow>
+        <h1 class="text-display-xl">{contact.hero.title}</h1>
+        <p class="mt-7 text-lead text-moss">{contact.hero.lead}</p>
+      </div>
 
-          <div class="mt-12 border-t border-forest/15 pt-8">
+      <div class="mt-12 lg:mt-16">
+        <ContactChoice active={active} formSubmitUrl={formSubmitUrl} ctaPrefix="contact">
+          <div class="rounded-[var(--radius-frame)] border border-forest/15 bg-linen/70 p-6 sm:p-8">
             <h2 class="text-display-sm">{contact.aside.title}</h2>
             <ul class="mt-5 space-y-3">
               {
@@ -35,16 +37,9 @@ const formSubmitUrl = formSubmitBrowserEndpoint();
                 ))
               }
             </ul>
-            <p class="mt-8 rounded-2xl bg-linen p-5 text-[0.98rem] text-moss">{contact.aside.note}</p>
+            <p class="mt-6 text-[0.98rem] text-moss">{contact.aside.note}</p>
           </div>
-        </div>
-      </div>
-
-      <div class="lg:col-span-7">
-        <div class="rounded-[var(--radius-frame)] border border-forest/15 bg-ivory-light/70 p-6 sm:p-10">
-          <h2 class="sr-only">{contact.form.legend}</h2>
-          <ContactForm active={active} formSubmitUrl={formSubmitUrl} />
-        </div>
+        </ContactChoice>
       </div>
     </div>
   </section>

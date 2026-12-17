@@ -70,6 +70,6 @@ export const start = {
 
   closing: {
     title: 'Start with a conversation',
-    text: 'In an introductory conversation, we explore your situation, your expectations and whether working together is a good match. Leave a short request and I will get back to you.',
+    text: 'In an introductory conversation, we explore your situation, your expectations and whether working together is a good match. Send a short message, or book a free conversation with Jan. There is no obligation, and nothing is paid in advance.',
   },
 } as const;
